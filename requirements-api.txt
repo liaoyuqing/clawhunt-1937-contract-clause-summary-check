@@ -1,5 +1,0 @@
-# 可选的 FastAPI 适配层依赖；核心摘要模块不需要
-fastapi>=0.110
-uvicorn>=0.29
-httpx>=0.27
-pytest>=8.0
