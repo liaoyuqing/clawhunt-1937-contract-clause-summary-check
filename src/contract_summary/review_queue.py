@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from .models import SummaryResult
+from .store import InMemoryReviewRepository, ReviewRecord, ReviewRepository, SqliteReviewRepository
 
 
 class DirectDispatchForbidden(RuntimeError):
@@ -13,82 +14,114 @@ class DirectDispatchForbidden(RuntimeError):
 
 @dataclass
 class ReviewItem:
-    item_id: str
-    contract_id: str
-    kind: str
-    summary: SummaryResult
-    status: str = "pending_review"  # pending_review | approved | rejected
-    reviewer: str | None = None
-    note: str | None = None
-    dispatched: bool = False
-    history: list[str] = field(default_factory=list)
+    """对外暴露的队列条目视图，底层是一条 :class:`ReviewRecord`。"""
+
+    record: ReviewRecord
+
+    @property
+    def item_id(self) -> str:
+        return self.record.id
+
+    @property
+    def contract_id(self) -> str:
+        return self.record.contract_id
+
+    @property
+    def kind(self) -> str:
+        return self.record.kind
+
+    @property
+    def status(self) -> str:
+        return self.record.status
+
+    @property
+    def reviewer(self) -> str | None:
+        return self.record.reviewer
+
+    @property
+    def note(self) -> str | None:
+        return self.record.note
+
+    @property
+    def dispatched(self) -> bool:
+        return self.record.dispatched
+
+    @property
+    def summary(self) -> dict:
+        return self.record.summary
 
     def as_dict(self) -> dict[str, object]:
         return {
-            "item_id": self.item_id,
-            "contract_id": self.contract_id,
-            "kind": self.kind,
-            "status": self.status,
-            "reviewer": self.reviewer,
-            "dispatched": self.dispatched,
-            "flagged": self.summary.flagged,
-            "issue_codes": list(self.summary.issue_codes),
+            "item_id": self.record.id,
+            "contract_id": self.record.contract_id,
+            "kind": self.record.kind,
+            "status": self.record.status,
+            "reviewer": self.record.reviewer,
+            "dispatched": self.record.dispatched,
+            "flagged": bool(self.record.summary.get("flagged")),
+            "issue_codes": list(self.record.summary.get("issue_codes") or []),
+            "created_at": self.record.created_at,
+            "updated_at": self.record.updated_at,
         }
 
 
 class ReviewQueue:
-    """内存版复核队列；持久化实现替换为 SQLAlchemy 仓储即可。"""
+    """复核队列；默认内存仓储，可换成 SQLite 或任何满足协议的仓储。"""
 
-    def __init__(self) -> None:
-        self._items: dict[str, ReviewItem] = {}
-        self._seq = 0
+    def __init__(self, repository: ReviewRepository | None = None) -> None:
+        self._repo: ReviewRepository = repository or InMemoryReviewRepository()
+
+    @classmethod
+    def with_sqlite(cls, path: str) -> "ReviewQueue":
+        """用 SQLite 持久化，进程重启后队列仍在。"""
+        return cls(SqliteReviewRepository(path))
 
     def enqueue(self, summary: SummaryResult) -> ReviewItem:
         if summary.status == "rejected":
             raise ValueError("被拒收的摘要不得进入复核队列")
-        self._seq += 1
-        item = ReviewItem(
-            item_id=f"review-{self._seq:04d}",
-            contract_id=summary.contract_id,
-            kind=summary.kind.value,
-            summary=summary,
-        )
-        item.history.append("enqueued")
-        self._items[item.item_id] = item
-        summary.review_item_id = item.item_id
+        record = ReviewRecord(summary=summary.as_dict())
+        self._repo.save(record)
+        summary.review_item_id = record.id
         summary.review_status = "pending_review"
-        return item
+        return ReviewItem(record)
 
     def get(self, item_id: str) -> ReviewItem:
-        return self._items[item_id]
+        record = self._repo.get(item_id)
+        if record is None:
+            raise KeyError(item_id)
+        return ReviewItem(record)
 
     def pending(self) -> list[ReviewItem]:
-        return [item for item in self._items.values() if item.status == "pending_review"]
+        return [ReviewItem(record) for record in self._repo.list_pending()]
 
     def approve(self, item_id: str, reviewer: str) -> ReviewItem:
         if not reviewer or not reviewer.strip():
             raise ValueError("复核人不能为空")
-        item = self._items[item_id]
-        item.status = "approved"
-        item.reviewer = reviewer.strip()
-        item.history.append(f"approved:{item.reviewer}")
-        item.summary.review_status = "approved"
-        return item
+        record = self._require(item_id)
+        record.status = "approved"
+        record.reviewer = reviewer.strip()
+        self._repo.save(record)
+        return ReviewItem(record)
 
     def reject(self, item_id: str, reviewer: str, note: str) -> ReviewItem:
-        item = self._items[item_id]
-        item.status = "rejected"
-        item.reviewer = reviewer
-        item.note = note
-        item.history.append(f"rejected:{reviewer}")
-        item.summary.review_status = "rejected"
-        return item
+        record = self._require(item_id)
+        record.status = "rejected"
+        record.reviewer = reviewer
+        record.note = note
+        self._repo.save(record)
+        return ReviewItem(record)
 
     def dispatch(self, item_id: str) -> ReviewItem:
         """对外发送；未复核通过时抛 DirectDispatchForbidden。"""
-        item = self._items[item_id]
-        if item.status != "approved":
+        record = self._require(item_id)
+        if record.status != "approved":
             raise DirectDispatchForbidden("摘要在人工复核通过前不得对外发送")
-        item.dispatched = True
-        item.history.append("dispatched")
-        return item
+        record.dispatched = True
+        self._repo.save(record)
+        return ReviewItem(record)
+
+    def _require(self, item_id: str) -> ReviewRecord:
+        record = self._repo.get(item_id)
+        if record is None:
+            raise KeyError(item_id)
+        return record

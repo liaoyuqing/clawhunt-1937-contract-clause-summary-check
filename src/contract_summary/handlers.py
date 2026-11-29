@@ -42,9 +42,9 @@ def parse_kind(value: str) -> SummaryKind:
 class SummaryHandlers:
     """一组无框架依赖的请求处理器。"""
 
-    def __init__(self, service: ClauseSummaryService) -> None:
+    def __init__(self, service: ClauseSummaryService, queue: ReviewQueue | None = None) -> None:
         self._service = service
-        self.queue = ReviewQueue()
+        self.queue = queue or ReviewQueue()
 
     def health(self) -> tuple[int, dict[str, Any]]:
         return 200, {

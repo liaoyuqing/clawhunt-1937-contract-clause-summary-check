@@ -4,7 +4,7 @@
 并对摘要中的**每个数字**做逐字一致性校验、对**条款引用**做存在性校验；摘要只进入人工复核队列，不对外发送。
 
 - 语言 / 运行时：Python 3.11+（仅标准库，无第三方运行时依赖）
-- 测试：pytest（44 项，全部通过，零第三方依赖）
+- 测试：pytest（51 项，全部通过，零第三方依赖）
 - 虚构数据：12 份合同条款夹具，无任何真实企业或个人信息
 
 ## 1. 需求映射
@@ -18,6 +18,7 @@
 | 条款编号存在性校验（不存在则拒收并重试） | `src/contract_summary/validator.py` + `generator.py` |
 | 未找到条款时输出「未识别到相关条款」+ `not_found` | `src/contract_summary/generator.py` |
 | 人工复核队列（不得直接对外发送） | `src/contract_summary/review_queue.py` |
+| 复核队列持久化（进程重启不丢） | `src/contract_summary/store.py` |
 | 12 份虚构条款夹具与 mock 输出 | `fixtures/contracts.json`、`fixtures/mock_summaries.json` |
 | 协议无关的请求处理层（可挂任意 Web 框架） | `src/contract_summary/handlers.py` |
 
@@ -39,6 +40,7 @@
 │   ├── validator.py            # 业务数字抽取、条款序号核验、结构 / 长度校验
 │   ├── generator.py            # 定位 → 生成 → 校验 → 重试 / 拒收
 │   ├── review_queue.py         # 人工复核队列，未复核通过禁止发送
+│   ├── store.py                # 复核队列仓储：内存 / SQLite（标准库 sqlite3）
 │   └── handlers.py             # 协议无关的请求处理层（dict 进、状态码+dict 出）
 └── tests/                      # pytest：AC1–AC4 + 校验单测 + 流程 + 接口
 ```
@@ -75,7 +77,7 @@ python scripts/run_fixtures.py
    - 轮次内无阻塞问题 → `status=ok`；数字不匹配的段标红并记 `number_not_in_source`（不重试，交人工复核）；
    - 存在阻塞问题（引用不存在 / 缺引用 / 结构错误 / 超长）→ 带问题反馈重试，最多 2 次；仍失败则 `status=rejected` 并拒收；
    - 被拒收的摘要不得进入复核队列（`ReviewQueue.enqueue` 抛 `ValueError`）。
-5. **复核**：所有 `ok` / `not_found` 结果进入复核队列，`dispatch()` 在人工 `approve()` 之前抛 `DirectDispatchForbidden`。
+5. **复核**：所有 `ok` / `not_found` 结果进入复核队列，`dispatch()` 在人工 `approve()` 之前抛 `DirectDispatchForbidden`。队列默认走内存仓储；`ReviewQueue.with_sqlite(path)` 换用 SQLite 持久化（标准库 sqlite3），进程重启后条目、复核状态、发送标记都还在。
 
 ## 5. 数据契约
 
@@ -168,17 +170,19 @@ python scripts/run_fixtures.py
 | 等价写法反向对照 | `tests/test_equivalence_guard.py` | 「20%」与「百分之二十」、「90日」与「九十日」互不通用，归一化不做中文数字转写 |
 | 请求处理层 | `tests/test_handlers.py` | health / summarize / pending_reviews 三个方法的状态码与响应体 |
 
+| 复核队列持久化 | `tests/test_review_persistence.py` | 关闭连接后重开同一 SQLite 文件，条目与状态仍在；业务表统一字段齐全；被拒收结果不入库 |
+
 实测结果（干净环境只装 pytest 后运行）：
 
 ```text
-44 passed in 0.09s
+51 passed in 0.16s
 ```
 
 ## 9. 与平台其他工单的对接点
 
 - **模型客户端**：`contract_summary.llm.LLMClient` 是唯一协议，真实本地模型（如 vLLM / Ollama 暴露的 HTTP 接口）只需实现
   `complete(prompt, *, prompt_version, key, attempt) -> str`；当前仓库内为 `MockLLMClient`，从 `fixtures/mock_summaries.json` 取预置输出。
-- **复核队列**：`ReviewQueue` 为内存实现，替换为 SQLAlchemy 仓储即可落库；业务表需带 `id(UUID) / org_id / site_id / created_at / created_by / updated_at / deleted_at`。
+- **复核队列**：`ReviewQueue` 通过 `ReviewRepository` 协议解耦存储；仓库内提供内存实现与 SQLite 实现（`src/contract_summary/store.py`），后者已按统一约定建好 `id / org_id / site_id / created_at / created_by / updated_at / deleted_at` 等列。换 PostgreSQL 只需替换同一套 SQL 的连接层与 upsert 语法。
 - **工单流转**：摘要结果 JSON 中的 `field` 字段固定为 `renewal_clause_summary` 或 `breach_clause_summary`，可直接映射到文档自动化模块的字段。
 - **请求处理层**：`SummaryHandlers(service)` 暴露 `health()` / `summarize(payload)` / `pending_reviews()`，每个方法返回 `(状态码, 响应体)`，不依赖任何 Web 框架。挂 FastAPI 只需把三个方法各自包一层返回 `JSONResponse(status_code=..., content=...)`；测试 `tests/test_handlers.py` 直接调用这三个方法，不需要启动服务。
 
@@ -191,6 +195,9 @@ python scripts/run_fixtures.py
 5. `not_found` 结果同样进入复核队列，但正文固定为「未识别到相关条款」，不生成三段结构。
 6. 解析段落依赖中文分号「；」与中文冒号「：」；提示词已固定该格式，若接入的模型输出英文标点会被判为 `segment_structure_invalid` 并重试。
 7. 本模块不做法条 / 法律效力判断，摘要仅供内部核对；对外发送必须经人工复核（`ReviewQueue.approve`）后调用 `dispatch`。
+8. 持久化提供的是 SQLite 实现（标准库 sqlite3），用于满足「进程重启不丢」；生产环境的 PostgreSQL 16 与 Alembic 迁移脚本未包含，需按同一张表结构另行生成。
+9. 模型侧为 `MockLLMClient`（读 `fixtures/mock_summaries.json`）；真实本地模型的接入点是 `LLMClient` 协议，真实输出质量与时延不在本单实测范围内。
+10. 只提供协议无关的请求处理层，未内置 Web 框架适配代码与启动脚本。
 
 ## 11. 保密与合规
 

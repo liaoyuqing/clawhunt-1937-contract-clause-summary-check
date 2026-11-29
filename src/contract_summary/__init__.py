@@ -15,6 +15,12 @@ from .models import (
 )
 from .prompts import PROMPT_VERSION, build_prompt
 from .review_queue import DirectDispatchForbidden, ReviewItem, ReviewQueue
+from .store import (
+    InMemoryReviewRepository,
+    ReviewRecord,
+    ReviewRepository,
+    SqliteReviewRepository,
+)
 from .validator import (
     BLOCKING_CODES,
     check_contract_summary,
@@ -33,10 +39,14 @@ __all__ = [
     "ClauseSummaryService",
     "Contract",
     "DirectDispatchForbidden",
+    "InMemoryReviewRepository",
     "LLMCall",
     "MockLLMClient",
     "ReviewItem",
     "ReviewQueue",
+    "ReviewRecord",
+    "ReviewRepository",
+    "SqliteReviewRepository",
     "SegmentResult",
     "SummaryKind",
     "SummaryResult",
