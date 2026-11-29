@@ -4,7 +4,7 @@
 并对摘要中的**每个数字**做逐字一致性校验、对**条款引用**做存在性校验；摘要只进入人工复核队列，不对外发送。
 
 - 语言 / 运行时：Python 3.11+（仅标准库，无第三方运行时依赖）
-- 测试：pytest（38 项，全部通过）
+- 测试：pytest（44 项，全部通过，零第三方依赖）
 - 虚构数据：12 份合同条款夹具，无任何真实企业或个人信息
 
 ## 1. 需求映射
@@ -19,7 +19,7 @@
 | 未找到条款时输出「未识别到相关条款」+ `not_found` | `src/contract_summary/generator.py` |
 | 人工复核队列（不得直接对外发送） | `src/contract_summary/review_queue.py` |
 | 12 份虚构条款夹具与 mock 输出 | `fixtures/contracts.json`、`fixtures/mock_summaries.json` |
-| HTTP 适配层（可选） | `src/contract_summary/api.py` |
+| 协议无关的请求处理层（可挂任意 Web 框架） | `src/contract_summary/handlers.py` |
 
 ## 2. 目录结构
 
@@ -39,7 +39,7 @@
 │   ├── validator.py            # 业务数字抽取、条款序号核验、结构 / 长度校验
 │   ├── generator.py            # 定位 → 生成 → 校验 → 重试 / 拒收
 │   ├── review_queue.py         # 人工复核队列，未复核通过禁止发送
-│   └── api.py                  # 可选 FastAPI 适配层
+│   └── handlers.py             # 协议无关的请求处理层（dict 进、状态码+dict 出）
 └── tests/                      # pytest：AC1–AC4 + 校验单测 + 流程 + 接口
 ```
 
@@ -55,8 +55,7 @@ python -m pytest -q -s tests/test_ac4_length_budget.py
 # 单独跑 12 份夹具并生成 JSON 报告
 python scripts/run_fixtures.py
 
-# 可选：启动 HTTP 适配层（需先 pip install -r requirements-api.txt）
-uvicorn contract_summary.api:create_app --factory --reload
+# 处理层没有 Web 框架依赖，接线方式见第 9 节；核心模块不需要任何服务进程
 ```
 
 `pytest.ini` 已配置 `pythonpath = src`，无需 `pip install -e .` 即可导入包。
@@ -165,13 +164,14 @@ uvicorn contract_summary.api:create_app --factory --reload
 | AC2 引用不存在的条款编号 → 拒收并重试 | `tests/test_ac2_clause_reference_retry.py` | 首次失败 + 第二次成功时 `attempts=2`；两次失败时 `status=rejected` 且不得入队 |
 | AC3 无续约条款 → 「未识别到相关条款」+ `not_found` | `tests/test_ac3_not_found.py` | 6 组参数化断言，且 `client.call_count == 0`（不调模型编造） |
 | AC4 12 份夹具摘要 ≤ 120 字 | `tests/test_ac4_length_budget.py` | 24 行长度表 + 逐行断言 |
-
 | 条款序号核验 | `tests/test_citation_registry.py` | 序号不进业务数字集合、按登记簿逐字核验、差一位也拒收、两类校验合起来覆盖正文全部数字 |
+| 等价写法反向对照 | `tests/test_equivalence_guard.py` | 「20%」与「百分之二十」、「90日」与「九十日」互不通用，归一化不做中文数字转写 |
+| 请求处理层 | `tests/test_handlers.py` | health / summarize / pending_reviews 三个方法的状态码与响应体 |
 
-实测结果：
+实测结果（干净环境只装 pytest 后运行）：
 
 ```text
-38 passed in 0.60s
+44 passed in 0.09s
 ```
 
 ## 9. 与平台其他工单的对接点
@@ -180,7 +180,7 @@ uvicorn contract_summary.api:create_app --factory --reload
   `complete(prompt, *, prompt_version, key, attempt) -> str`；当前仓库内为 `MockLLMClient`，从 `fixtures/mock_summaries.json` 取预置输出。
 - **复核队列**：`ReviewQueue` 为内存实现，替换为 SQLAlchemy 仓储即可落库；业务表需带 `id(UUID) / org_id / site_id / created_at / created_by / updated_at / deleted_at`。
 - **工单流转**：摘要结果 JSON 中的 `field` 字段固定为 `renewal_clause_summary` 或 `breach_clause_summary`，可直接映射到文档自动化模块的字段。
-- **HTTP 适配层**：`create_app(llm)` 返回 FastAPI 应用，`POST /clause-summaries` 入参为合同 + 摘要类型，返回摘要结果并自动入复核队列。
+- **请求处理层**：`SummaryHandlers(service)` 暴露 `health()` / `summarize(payload)` / `pending_reviews()`，每个方法返回 `(状态码, 响应体)`，不依赖任何 Web 框架。挂 FastAPI 只需把三个方法各自包一层返回 `JSONResponse(status_code=..., content=...)`；测试 `tests/test_handlers.py` 直接调用这三个方法，不需要启动服务。
 
 ## 10. 已知边界
 
