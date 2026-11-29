@@ -1,0 +1,986 @@
+[
+  {
+    "contract_id": "C-001",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：期满前九十日未书面提出不续约[第十条]；通知期限：提前六十日书面通知[第十条]；后果：自动续约一年[第十条]。",
+    "length": 60,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：期满前九十日未书面提出不续约[第十条]",
+        "citations": [
+          "第十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：提前六十日书面通知[第十条]",
+        "citations": [
+          "第十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：自动续约一年[第十条]",
+        "citations": [
+          "第十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-001",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：任一方违反合同约定[第十八条]；通知期限：未约定[第十八条]；后果：按年度费用20%支付违约金[第十八条]。",
+    "length": 59,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：任一方违反合同约定[第十八条]",
+        "citations": [
+          "第十八条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：未约定[第十八条]",
+        "citations": [
+          "第十八条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：按年度费用20%支付违约金[第十八条]",
+        "citations": [
+          "第十八条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-002",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：期满前三十日双方均未提出异议[第五条]；通知期限：期满前三十日[第五条]；后果：合同自动顺延一年[第五条]。",
+    "length": 59,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：期满前三十日双方均未提出异议[第五条]",
+        "citations": [
+          "第五条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：期满前三十日[第五条]",
+        "citations": [
+          "第五条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：合同自动顺延一年[第五条]",
+        "citations": [
+          "第五条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-002",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：乙方逾期交付服务成果[第十二条]；通知期限：未约定[第十二条]；后果：每逾期一日按合同总额0.1%支付违约金[第十二条]。",
+    "length": 66,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：乙方逾期交付服务成果[第十二条]",
+        "citations": [
+          "第十二条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：未约定[第十二条]",
+        "citations": [
+          "第十二条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：每逾期一日按合同总额0.1%支付违约金[第十二条]",
+        "citations": [
+          "第十二条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-003",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：租赁期届满前六十日享有优先续租权[第七条]；通知期限：届满前四十五日提交书面申请[第七条]；后果：同等条件下优先续租[第七条]。",
+    "length": 69,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：租赁期届满前六十日享有优先续租权[第七条]",
+        "citations": [
+          "第七条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：届满前四十五日提交书面申请[第七条]",
+        "citations": [
+          "第七条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：同等条件下优先续租[第七条]",
+        "citations": [
+          "第七条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-003",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "not_found",
+    "text": "未识别到相关条款",
+    "length": 8,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 0,
+    "issue_codes": [
+      "not_found"
+    ],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": []
+  },
+  {
+    "contract_id": "C-004",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：合同到期前一百二十日书面征询续约意向[第九条]；通知期限：收到征询后十五日内书面回复[第九条]；后果：逾期未回复视为同意续约[第九条]。",
+    "length": 73,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：合同到期前一百二十日书面征询续约意向[第九条]",
+        "citations": [
+          "第九条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：收到征询后十五日内书面回复[第九条]",
+        "citations": [
+          "第九条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：逾期未回复视为同意续约[第九条]",
+        "citations": [
+          "第九条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-004",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：一方违约造成对方损失[第二十条]；通知期限：未约定[第二十条]；后果：赔偿直接损失且不超过合同总额30%[第二十条]。",
+    "length": 64,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：一方违约造成对方损失[第二十条]",
+        "citations": [
+          "第二十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：未约定[第二十条]",
+        "citations": [
+          "第二十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：赔偿直接损失且不超过合同总额30%[第二十条]",
+        "citations": [
+          "第二十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-005",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "not_found",
+    "text": "未识别到相关条款",
+    "length": 8,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 0,
+    "issue_codes": [
+      "not_found"
+    ],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": []
+  },
+  {
+    "contract_id": "C-005",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：乙方未按期支付服务费[第十四条]；通知期限：逾期超过三十日[第十四条]；后果：按未付金额0.3%支付违约金并可解除合同[第十四条]。",
+    "length": 71,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：乙方未按期支付服务费[第十四条]",
+        "citations": [
+          "第十四条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：逾期超过三十日[第十四条]",
+        "citations": [
+          "第十四条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：按未付金额0.3%支付违约金并可解除合同[第十四条]",
+        "citations": [
+          "第十四条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-006",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "not_found",
+    "text": "未识别到相关条款",
+    "length": 8,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 0,
+    "issue_codes": [
+      "not_found"
+    ],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": []
+  },
+  {
+    "contract_id": "C-006",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：会员逾期缴纳会费[第十六条]；通知期限：自逾期之日起[第十六条]；后果：按日加收0.5%滞纳金并暂停权益[第十六条]。",
+    "length": 64,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：会员逾期缴纳会费[第十六条]",
+        "citations": [
+          "第十六条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：自逾期之日起[第十六条]",
+        "citations": [
+          "第十六条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：按日加收0.5%滞纳金并暂停权益[第十六条]",
+        "citations": [
+          "第十六条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-007",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：合同期满前九十日[第六条]；通知期限：期满前九十日协商[第六条]；后果：另行签订书面续签协议[第六条]。",
+    "length": 57,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：合同期满前九十日[第六条]",
+        "citations": [
+          "第六条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：期满前九十日协商[第六条]",
+        "citations": [
+          "第六条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：另行签订书面续签协议[第六条]",
+        "citations": [
+          "第六条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-007",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：一方严重违约致合同目的不能实现[第十九条]；通知期限：未约定[第十九条]；后果：解除合同并赔偿剩余费用25%[第十九条]。",
+    "length": 66,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：一方严重违约致合同目的不能实现[第十九条]",
+        "citations": [
+          "第十九条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：未约定[第十九条]",
+        "citations": [
+          "第十九条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：解除合同并赔偿剩余费用25%[第十九条]",
+        "citations": [
+          "第十九条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-008",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "not_found",
+    "text": "未识别到相关条款",
+    "length": 8,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 0,
+    "issue_codes": [
+      "not_found"
+    ],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": []
+  },
+  {
+    "contract_id": "C-008",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "not_found",
+    "text": "未识别到相关条款",
+    "length": 8,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 0,
+    "issue_codes": [
+      "not_found"
+    ],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": []
+  },
+  {
+    "contract_id": "C-009",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：合同期满前四十五日可提出续约申请[第十一条]；通知期限：期满前四十五日[第十一条]；后果：经甲方书面同意续约两年[第十一条]。",
+    "length": 68,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：合同期满前四十五日可提出续约申请[第十一条]",
+        "citations": [
+          "第十一条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：期满前四十五日[第十一条]",
+        "citations": [
+          "第十一条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：经甲方书面同意续约两年[第十一条]",
+        "citations": [
+          "第十一条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-009",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "not_found",
+    "text": "未识别到相关条款",
+    "length": 8,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 0,
+    "issue_codes": [
+      "not_found"
+    ],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": []
+  },
+  {
+    "contract_id": "C-010",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：服务期满前六十日未提出终止[第四条]；通知期限：期满前三十日完成续签[第十三条]；后果：自动续约一年[第四条]。",
+    "length": 61,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：服务期满前六十日未提出终止[第四条]",
+        "citations": [
+          "第四条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：期满前三十日完成续签[第十三条]",
+        "citations": [
+          "第十三条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：自动续约一年[第四条]",
+        "citations": [
+          "第四条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-010",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：一方违约[第二十二条]；通知期限：未约定[第二十二条]；后果：支付合同总额10%违约金并赔偿损失[第二十二条]。",
+    "length": 61,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：一方违约[第二十二条]",
+        "citations": [
+          "第二十二条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：未约定[第二十二条]",
+        "citations": [
+          "第二十二条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：支付合同总额10%违约金并赔偿损失[第二十二条]",
+        "citations": [
+          "第二十二条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-011",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：届满前九十日未书面提出不续约[第十五条]；通知期限：提前九十日[第十五条]；后果：自动续约一年[第十五条]。",
+    "length": 59,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：届满前九十日未书面提出不续约[第十五条]",
+        "citations": [
+          "第十五条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：提前九十日[第十五条]",
+        "citations": [
+          "第十五条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：自动续约一年[第十五条]",
+        "citations": [
+          "第十五条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-011",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：一方违约[第二十一条]；通知期限：未约定[第二十一条]；后果：支付年度费用百分之二十的违约金[第二十一条]。",
+    "length": 59,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：一方违约[第二十一条]",
+        "citations": [
+          "第二十一条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：未约定[第二十一条]",
+        "citations": [
+          "第二十一条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：支付年度费用百分之二十的违约金[第二十一条]",
+        "citations": [
+          "第二十一条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-012",
+    "kind": "renewal",
+    "field": "renewal_clause_summary",
+    "status": "ok",
+    "text": "触发条件：合同期满前六十日[第十条]；通知期限：期满前六十日协商[第十条]；后果：续约期限两年[第十条]。",
+    "length": 53,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：合同期满前六十日[第十条]",
+        "citations": [
+          "第十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：期满前六十日协商[第十条]",
+        "citations": [
+          "第十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：续约期限两年[第十条]",
+        "citations": [
+          "第十条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  },
+  {
+    "contract_id": "C-012",
+    "kind": "breach",
+    "field": "breach_clause_summary",
+    "status": "ok",
+    "text": "触发条件：因乙方原因导致甲方损失[第二十三条]；通知期限：十日内付清[第二十三条]；后果：赔偿人民币50000元[第二十三条]。",
+    "length": 64,
+    "prompt_version": "clause-summary.v1",
+    "attempts": 1,
+    "issue_codes": [],
+    "flagged": false,
+    "review_status": "pending_review",
+    "review_item_id": null,
+    "segments": [
+      {
+        "label": "触发条件",
+        "text": "触发条件：因乙方原因导致甲方损失[第二十三条]",
+        "citations": [
+          "第二十三条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "通知期限",
+        "text": "通知期限：十日内付清[第二十三条]",
+        "citations": [
+          "第二十三条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      },
+      {
+        "label": "后果",
+        "text": "后果：赔偿人民币50000元[第二十三条]",
+        "citations": [
+          "第二十三条"
+        ],
+        "flagged": false,
+        "color": "black",
+        "issue_codes": [],
+        "offending_tokens": []
+      }
+    ]
+  }
+]
