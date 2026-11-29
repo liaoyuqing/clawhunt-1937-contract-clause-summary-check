@@ -4,7 +4,7 @@
 并对摘要中的**每个数字**做逐字一致性校验、对**条款引用**做存在性校验；摘要只进入人工复核队列，不对外发送。
 
 - 语言 / 运行时：Python 3.11+（仅标准库，无第三方运行时依赖）
-- 测试：pytest（32 项，全部通过）
+- 测试：pytest（38 项，全部通过）
 - 虚构数据：12 份合同条款夹具，无任何真实企业或个人信息
 
 ## 1. 需求映射
@@ -36,7 +36,7 @@
 │   ├── clause_index.py         # 关键词加权打分与 Top-N 定位
 │   ├── prompts.py              # 提示词模板与 PROMPT_VERSION
 │   ├── llm.py                  # LLMClient 协议 + 确定性 MockLLMClient（记录每次调用）
-│   ├── validator.py            # 数字抽取、引用抽取、结构 / 长度 / 一致性校验
+│   ├── validator.py            # 业务数字抽取、条款序号核验、结构 / 长度校验
 │   ├── generator.py            # 定位 → 生成 → 校验 → 重试 / 拒收
 │   ├── review_queue.py         # 人工复核队列，未复核通过禁止发送
 │   └── api.py                  # 可选 FastAPI 适配层
@@ -126,10 +126,17 @@ uvicorn contract_summary.api:create_app --factory --reload
 | `summary_too_long` | 全文超过 120 字 | 是 |
 | `not_found` | 关键词定位不到任何候选条款 | 不适用（直接返回固定文案） |
 
-数字抽取的两条硬规则：
+摘要里的数字分两类，**两类都必须核验，没有第三类被跳过**：
 
-- **引用标记不参与数字识别**：`[第十二条]` 先被剥离，避免把中文条款序号误判成业务数字；
+1. **业务数字**（天数 / 比例 / 金额 / 次数 / 时长）：由 `extract_numbers` 抽取，逐个在被引用条款的原文里做 NFKC 归一后的子串比对，缺失即 `number_not_in_source`。
+2. **条款序号**（`[第X条]` 里的 X）：由 `verify_citation_numbers` 单独核验，按 `Contract.clause_numbers()` 这份编号登记簿做逐字相等比对；不在登记簿里的判 `clause_reference_not_found`（阻塞、重试）。
+
+为什么必须拆成两套：条款序号通常**不出现在条款正文里**，若沿用「是否出现在被引用条款原文中」这一条规则，`[第十二条]` 里的数字会被判成缺失，或者被整体剥离后完全不查。两种做法都不对。拆开之后，序号按编号登记簿核验、业务数字按正文逐字核验，各自有明确依据，也都有反向用例（见 `tests/test_citation_registry.py`）。
+
+补充规则：
+
 - **只做逐字比对，不做换算**：原文写「百分之二十」而摘要写「20%」会被判为 `number_not_in_source`；违约金比例与金额只允许抄录，模块内不存在任何金额计算逻辑。
+- **编号只差一位也不放行**：合同有「第十八条」而摘要写「第十六条」，判 `clause_reference_not_found`。
 
 ## 7. 12 份虚构夹具
 
@@ -159,10 +166,12 @@ uvicorn contract_summary.api:create_app --factory --reload
 | AC3 无续约条款 → 「未识别到相关条款」+ `not_found` | `tests/test_ac3_not_found.py` | 6 组参数化断言，且 `client.call_count == 0`（不调模型编造） |
 | AC4 12 份夹具摘要 ≤ 120 字 | `tests/test_ac4_length_budget.py` | 24 行长度表 + 逐行断言 |
 
+| 条款序号核验 | `tests/test_citation_registry.py` | 序号不进业务数字集合、按登记簿逐字核验、差一位也拒收、两类校验合起来覆盖正文全部数字 |
+
 实测结果：
 
 ```text
-32 passed, 1 warning in 0.89s
+38 passed in 0.60s
 ```
 
 ## 9. 与平台其他工单的对接点

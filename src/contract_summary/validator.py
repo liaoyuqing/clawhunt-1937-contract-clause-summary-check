@@ -57,13 +57,35 @@ def extract_citations(text: str) -> list[str]:
 
 
 def strip_citations(text: str) -> str:
-    """去掉引用标记，避免把「第十二条」的中文数字当成业务数字。"""
+    """剥离引用标记，只用于业务数字抽取。"""
     return CITATION_RE.sub("", text)
 
 
 def extract_numbers(text: str) -> list[str]:
-    """抽取摘要中出现的数字 token（含单位），保持出现顺序。"""
+    """抽取摘要中的业务数字 token（含单位），保持出现顺序。
+
+    引用标记内的条款序号不计入业务数字：它是标识符而不是业务量，
+    由 :func:`verify_citation_numbers` 按条款编号登记簿单独核验。
+    两类数字都有校验路径，不存在被跳过的数字。
+    """
     return [match.group(0) for match in NUMBER_RE.finditer(strip_citations(text))]
+
+
+def verify_citation_numbers(text: str, contract: Contract) -> tuple[list[str], list[str]]:
+    """核验引用中的条款序号，返回 (存在, 不存在)。
+
+    条款序号不能用「是否出现在条款正文」判断——正文通常不写自己的编号，
+    因此改用合同维护的条款编号登记簿做逐字相等比对。这比子串匹配更严：
+    写成「第十三条」而合同只有「第十条」即判 clause_reference_not_found。
+    """
+    existing: list[str] = []
+    unknown: list[str] = []
+    numbers = contract.clause_numbers()
+    for citation in extract_citations(text):
+        target = existing if citation in numbers else unknown
+        if citation not in target:
+            target.append(citation)
+    return existing, unknown
 
 
 def parse_segments(text: str) -> list[tuple[str, str]]:
@@ -95,19 +117,21 @@ class SummaryCheck:
 
 def _check_numbers(
     segment_text: str,
-    clause_texts: dict[str, str],
+    contract: Contract,
 ) -> tuple[list[str], list[str], list[str]]:
-    citations = extract_citations(segment_text)
     codes: list[str] = []
     missing: list[str] = []
-    if not citations:
+    if not extract_citations(segment_text):
         codes.append("citation_missing")
         return codes, [], []
-    for number in citations:
-        if number not in clause_texts:
-            codes.append("clause_reference_not_found")
-            missing.append(number)
-    source = normalize("".join(clause_texts[number] for number in citations if number in clause_texts))
+
+    existing, unknown = verify_citation_numbers(segment_text, contract)
+    clause_texts = contract.clause_map()
+    for number in unknown:
+        codes.append("clause_reference_not_found")
+        missing.append(number)
+
+    source = normalize("".join(clause_texts[number] for number in existing))
     tokens = extract_numbers(segment_text)
     offenders = [token for token in tokens if normalize(token) not in source]
     if offenders:
@@ -132,9 +156,8 @@ def check_contract_summary(
     if labels != list(SEGMENT_LABELS):
         check.issue_codes.append("segment_structure_invalid")
 
-    clause_texts = contract.clause_map()
     for label, content in parsed:
-        codes, missing, offenders = _check_numbers(content, clause_texts)
+        codes, missing, offenders = _check_numbers(content, contract)
         flagged = bool(codes)
         segment = SegmentResult(
             label=label,
@@ -151,8 +174,6 @@ def check_contract_summary(
         for code in codes:
             if code not in check.issue_codes:
                 check.issue_codes.append(code)
-        if segment.issue_codes and any(code in BLOCKING_CODES for code in segment.issue_codes):
-            pass
 
     if len(text) > max_chars:
         check.issue_codes.append("summary_too_long")
