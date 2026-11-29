@@ -58,7 +58,7 @@ def match_keywords(text: str, kind: SummaryKind) -> tuple[tuple[str, ...], int]:
             continue
         matched.append(keyword)
         total += hits
-        # 用等长占位符抹掉，避免短词在长词内部被重复计数（违约金 vs 违约）
+        # 用等长空白抹掉，避免短词在长词内部被重复计数（违约金 vs 违约）
         masked = masked.replace(keyword, "\u3000" * len(keyword))
     return tuple(matched), total
 
