@@ -175,11 +175,17 @@ python scripts/run_fixtures.py
 | 请求处理层 | `tests/test_handlers.py` | health / summarize / pending_reviews 三个方法的状态码与响应体 |
 | 复核队列持久化 | `tests/test_review_persistence.py` | 关闭连接后重开同一 SQLite 文件，条目与状态仍在；业务表统一字段齐全；被拒收结果不入库 |
 
-实测结果（干净环境只装 pytest 后运行）：
+实测结果（`work\1937\clean` 干净 clone + 新建虚拟环境 + 只 `pip install pytest`）：
 
 ```text
-57 passed in 0.11s
+57 passed in 0.19s
 ```
+
+### 8.1 AC4 的机器可读核对日志
+
+`docs/checks/ac-lengths.log` 由 `python scripts/gen_ac_log.py` 从 `reports/summary_report.json` 生成，每份摘要一行，
+字段固定为「AC | 状态项 | 期望值 | 实测值 | 证据文件 | 判定 | 状态」。24 行逐份长度加一行汇总，
+最长 73 字、超 120 的 0 份；`reports/summary_report.json` 是同一份数据的 JSON 形态。
 
 ## 9. 与平台其他工单的对接点
 

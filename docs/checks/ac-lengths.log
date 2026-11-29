@@ -1,0 +1,27 @@
+# AC4 机器可读核对日志（由 scripts/gen_ac_log.py 从 reports/summary_report.json 生成）
+# 字段：AC | 状态项 | 期望值 | 实测值 | 证据文件
+AC4 | C-001/renewal 摘要长度 | <= 120 | 60 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-001/breach 摘要长度 | <= 120 | 59 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-002/renewal 摘要长度 | <= 120 | 59 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-002/breach 摘要长度 | <= 120 | 66 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-003/renewal 摘要长度 | <= 120 | 69 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-003/breach 摘要长度 | <= 120 | 8 | reports/summary_report.json | PASS | 状态=not_found
+AC4 | C-004/renewal 摘要长度 | <= 120 | 73 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-004/breach 摘要长度 | <= 120 | 64 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-005/renewal 摘要长度 | <= 120 | 8 | reports/summary_report.json | PASS | 状态=not_found
+AC4 | C-005/breach 摘要长度 | <= 120 | 71 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-006/renewal 摘要长度 | <= 120 | 8 | reports/summary_report.json | PASS | 状态=not_found
+AC4 | C-006/breach 摘要长度 | <= 120 | 64 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-007/renewal 摘要长度 | <= 120 | 57 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-007/breach 摘要长度 | <= 120 | 66 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-008/renewal 摘要长度 | <= 120 | 8 | reports/summary_report.json | PASS | 状态=not_found
+AC4 | C-008/breach 摘要长度 | <= 120 | 8 | reports/summary_report.json | PASS | 状态=not_found
+AC4 | C-009/renewal 摘要长度 | <= 120 | 68 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-009/breach 摘要长度 | <= 120 | 8 | reports/summary_report.json | PASS | 状态=not_found
+AC4 | C-010/renewal 摘要长度 | <= 120 | 61 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-010/breach 摘要长度 | <= 120 | 61 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-011/renewal 摘要长度 | <= 120 | 59 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-011/breach 摘要长度 | <= 120 | 59 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-012/renewal 摘要长度 | <= 120 | 53 | reports/summary_report.json | PASS | 状态=ok
+AC4 | C-012/breach 摘要长度 | <= 120 | 64 | reports/summary_report.json | PASS | 状态=ok
+AC4 | 24 份摘要全部 <= 120 | PASS | 最长 73 字，超限 0 份 | reports/summary_report.json | ok=18 not_found=6 rejected=0
