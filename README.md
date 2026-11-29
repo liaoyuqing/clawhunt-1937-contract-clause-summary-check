@@ -4,14 +4,14 @@
 并对摘要中的**每个数字**做逐字一致性校验、对**条款引用**做存在性校验；摘要只进入人工复核队列，不对外发送。
 
 - 语言 / 运行时：Python 3.11+（仅标准库，无第三方运行时依赖）
-- 测试：pytest（51 项，全部通过，零第三方依赖）
+- 测试：pytest（57 项，全部通过，零第三方依赖）
 - 虚构数据：12 份合同条款夹具，无任何真实企业或个人信息
 
 ## 1. 需求映射
 
 | 需求要点 | 实现位置 |
 | --- | --- |
-| 关键词定位候选条款（1–3 条，取分最高） | `src/contract_summary/clause_index.py` |
+| 关键词定位候选条款（1–3 条，取分最高） | `src/contract_summary/clause_index.py`（不同关键词个数优先于单关键词重复次数） |
 | 提示词模板（带 `prompt_version`） | `src/contract_summary/prompts.py` |
 | 调用本地大模型生成摘要（每份 ≤ 120 字，三段） | `src/contract_summary/generator.py` |
 | 数字一致性校验（`number_not_in_source`） | `src/contract_summary/validator.py` |
@@ -34,7 +34,7 @@
 ├── src/contract_summary/
 │   ├── __init__.py
 │   ├── models.py               # Clause / Contract / SegmentResult / SummaryResult
-│   ├── clause_index.py         # 关键词加权打分与 Top-N 定位
+│   ├── clause_index.py         # 关键词打分（不同关键词个数优先）与 Top-N 定位
 │   ├── prompts.py              # 提示词模板与 PROMPT_VERSION
 │   ├── llm.py                  # LLMClient 协议 + 确定性 MockLLMClient（记录每次调用）
 │   ├── validator.py            # 业务数字抽取、条款序号核验、结构 / 长度校验
@@ -64,8 +64,11 @@ python scripts/run_fixtures.py
 
 ## 4. 处理流程
 
-1. **定位**：对每份合同按类型关键词加权打分（续约：续签 / 续约 / 到期前 / 自动顺延 / 优先续租；
-   违约：违约 / 违约金 / 解除合同 / 赔偿 / 滞纳金），单个关键词命中上限 3 次，取分数最高的 1–3 条。
+1. **定位**：对每份合同按类型关键词打分（续约：续签 / 续约 / 到期前 / 自动顺延 / 优先续租；
+   违约：违约 / 违约金 / 解除合同 / 赔偿 / 滞纳金），取分数最高的 1–3 条。
+   打分口径是「命中的**不同关键词个数** × 10 + min(命中总次数, 9)」，即命中面优先于单关键词重复次数：
+   一条只反复出现「违约」的条文（1 个词 × 9 次 = 19）不会压过同时命中「违约 + 违约金」的条文（2 个词 = 20+）。
+   匹配采用最长优先、互不重叠，避免「违约金」被同时算成「违约金」和「违约」两次。
    无任何命中时直接返回 `status=not_found`、正文「未识别到相关条款」，**不调用模型**。
 2. **生成**：把候选条款原文与硬性规则拼进提示词（`PROMPT_VERSION = clause-summary.v1`），调用注入的 `LLMClient`。
 3. **校验**（`validator.check_contract_summary`）：
@@ -168,14 +171,14 @@ python scripts/run_fixtures.py
 | AC4 12 份夹具摘要 ≤ 120 字 | `tests/test_ac4_length_budget.py` | 24 行长度表 + 逐行断言 |
 | 条款序号核验 | `tests/test_citation_registry.py` | 序号不进业务数字集合、按登记簿逐字核验、差一位也拒收、两类校验合起来覆盖正文全部数字 |
 | 等价写法反向对照 | `tests/test_equivalence_guard.py` | 「20%」与「百分之二十」、「90日」与「九十日」互不通用，归一化不做中文数字转写 |
+| 候选定位打分 | `tests/test_clause_index.py` | 命中 2 个不同关键词必然高于只能命中 1 个词的同一条文；「违约金」不重复计入「违约」；同分保留合同顺序；无命中返回空 |
 | 请求处理层 | `tests/test_handlers.py` | health / summarize / pending_reviews 三个方法的状态码与响应体 |
-
 | 复核队列持久化 | `tests/test_review_persistence.py` | 关闭连接后重开同一 SQLite 文件，条目与状态仍在；业务表统一字段齐全；被拒收结果不入库 |
 
 实测结果（干净环境只装 pytest 后运行）：
 
 ```text
-51 passed in 0.16s
+57 passed in 0.11s
 ```
 
 ## 9. 与平台其他工单的对接点
@@ -184,7 +187,7 @@ python scripts/run_fixtures.py
   `complete(prompt, *, prompt_version, key, attempt) -> str`；当前仓库内为 `MockLLMClient`，从 `fixtures/mock_summaries.json` 取预置输出。
 - **复核队列**：`ReviewQueue` 通过 `ReviewRepository` 协议解耦存储；仓库内提供内存实现与 SQLite 实现（`src/contract_summary/store.py`），后者已按统一约定建好 `id / org_id / site_id / created_at / created_by / updated_at / deleted_at` 等列。换 PostgreSQL 只需替换同一套 SQL 的连接层与 upsert 语法。
 - **工单流转**：摘要结果 JSON 中的 `field` 字段固定为 `renewal_clause_summary` 或 `breach_clause_summary`，可直接映射到文档自动化模块的字段。
-- **请求处理层**：`SummaryHandlers(service)` 暴露 `health()` / `summarize(payload)` / `pending_reviews()`，每个方法返回 `(状态码, 响应体)`，不依赖任何 Web 框架。挂 FastAPI 只需把三个方法各自包一层返回 `JSONResponse(status_code=..., content=...)`；测试 `tests/test_handlers.py` 直接调用这三个方法，不需要启动服务。
+- **请求处理层**：`SummaryHandlers(service, queue=None)` 暴露 `health()` / `summarize(payload)` / `pending_reviews()`，每个方法返回 `(状态码, 响应体)`，不依赖任何 Web 框架。挂 FastAPI 只需把三个方法各自包一层返回 `JSONResponse(status_code=..., content=...)`；测试 `tests/test_handlers.py` 直接调用这三个方法，不需要启动服务。
 
 ## 10. 已知边界
 
