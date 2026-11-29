@@ -78,13 +78,14 @@ def verify_citation_numbers(text: str, contract: Contract) -> tuple[list[str], l
     因此改用合同维护的条款编号登记簿做逐字相等比对。这比子串匹配更严：
     写成「第十三条」而合同只有「第十条」即判 clause_reference_not_found。
     """
+    numbers = contract.clause_numbers()
     existing: list[str] = []
     unknown: list[str] = []
-    numbers = contract.clause_numbers()
     for citation in extract_citations(text):
-        target = existing if citation in numbers else unknown
-        if citation not in target:
-            target.append(citation)
+        if citation in numbers:
+            existing.append(citation)
+        else:
+            unknown.append(citation)
     return existing, unknown
 
 
